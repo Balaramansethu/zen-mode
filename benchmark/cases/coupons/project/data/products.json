@@ -1,6 +1,0 @@
-[
-  { "id": "mint", "name": "Garden mint", "price": 650 },
-  { "id": "assam", "name": "Assam black", "price": 890 },
-  { "id": "sencha", "name": "Sencha green", "price": 1200 },
-  { "id": "chai", "name": "Winter chai", "price": 975 }
-]
