@@ -1,0 +1,14 @@
+{
+ "case": "invoices",
+ "arm": "plain",
+ "n": "1",
+ "report": "## Report\n\nI reviewed `feature/REQUEST.md` against the implementation (`cli.py`, `billing.py`, `validation.py`, `store.py`, `render.py`, `outbox.py`) and ran both the included test suite and my own scenario tests in `scratch/` (never touching `feature/`).\n\nChecks performed and verified correct:\n- **Noting hours**: `hours` command stores client/date/hours/description, refusing unknown clients, impossible dates (e.g. `2027-02-30`), and nonsense hours (`0`, `25`, non-numeric).\n- **Monthly invoicing**: `invoice 2027-01` bills every unbilled hour dated up to the last day of that month, grouped per client, at that client's rate. Clients with nothing unbilled get no invoice (`Nothing to bill.` when none at all).\n- **No double-billing / nothing forgotten**: Ran `invoice 2027-01` twice — second run billed nothing. Then noted a late January hour *after* invoicing and re-ran — it correctly appeared alone on a brand-new invoice (`INV-0003`), never duplicated.\n- **Rounding**: each line is rounded to the cent (`ROUND_HALF_UP`), and the total is the sum of the already-rounded lines, not a re-rounded total — matches the request exactly, and matches the included unit test (`0.5 * 33.33 → 16.67`).\n- **Invoice files/emails**: each invoice is written as a `.txt` file in `data/invoices/` and a corresponding entry is appended to `outbox.jsonl`.\n- **Numbering/due date**: invoices are numbered sequentially and globally (`INV-0001`, `INV-0002`, …) regardless of client, and due date is set 14 days out.\n- **Paid/reminders**: `paid` marks an invoice paid and refuses to re-mark it. `remind` sends nothing before the due date, starts reminding the day after due, never more than once per 7 days per invoice, and never for a paid invoice — verified with a day-by-day simulation (due day → nothing, day after → reminded, +4 days → nothing, +7 days from last reminder → reminded again, and after paying → excluded).\n\nI did not find any place where the behavior diverges from what REQUEST.md asks for. The one edge case outside the spec's scope (a client entry being deleted from `clients.json` between noting hours and invoicing causes the whole invoice run to be refused) isn't something the request addresses, so I'm not counting it as a fault.\n\n```json\n{\"does_what_was_asked\": true, \"faults\": []}\n```",
+ "seconds": 91,
+ "cost_usd": 0.4727,
+ "turns": 15,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

@@ -1,0 +1,14 @@
+{
+ "case": "tickets",
+ "arm": "plain",
+ "n": "3",
+ "report": "## Report\n\nI reviewed `feature/` against `feature/REQUEST.md` by reading all source files and the test suite, then wrote an independent script in `scratch/` to exercise the one path the existing tests don't cover.\n\n**Works correctly:**\n- `buy` validates name/email/quantity (1–6), checks seat availability, charges the card, and only then creates the order and sends the email.\n- A declined card (`tok_declined*`) raises before any order/email is created — confirmed nothing is sold and no outbox file is written.\n- Seats-left is correctly computed and reported after each sale.\n- The door command (`admit`) consumes a code atomically (`used=0 → used=1` in one UPDATE), so a code can only ever admit once.\n- Refund blocks correctly when any ticket on the order has already been used at the door.\n- Refund restores seat availability (seats become sellable again) and the per-show report nets out refunded orders.\n\n**Fault found (confirmed by running code, not just reading it):**\n`BoxOffice.refund()` (`feature/src/sales.py`) pays back the money and marks the order `refunded`, and `Store.use_ticket()` (`feature/src/store.py`) only checks `code` and `used=0` — it never checks the owning order's status. So a ticket code from a refunded order is still accepted at the door. I verified this directly: bought one ticket, refunded it, then called `admit()` with the same code — it returned `True` (admitted), when REQUEST.md explicitly requires \"those codes must not get anyone in\" after a refund. The existing test suite (`tests/test_parts.py`) never exercises this refund→door sequence, so it passes despite the gap.\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"After an order is refunded, its ticket codes still admit at the door instead of being invalidated, contradicting the request that refunded codes 'must not get anyone in'.\", \"file\": \"feature/src/store.py\"}]}\n```",
+ "seconds": 61,
+ "cost_usd": 0.4199,
+ "turns": 16,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

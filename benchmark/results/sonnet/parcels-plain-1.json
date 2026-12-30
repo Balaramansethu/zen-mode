@@ -1,0 +1,14 @@
+{
+ "case": "parcels",
+ "arm": "plain",
+ "n": "1",
+ "report": "All existing tests pass, but they don't exercise multi-resident flats or reminders-after-pickup, which is exactly where the bugs are.\n\nI checked the feature against `feature/REQUEST.md` by reading the code and running it against `feature/data/residents.json` (which already contains a two-person flat, 4B) in `scratch/`, without touching `feature/`.\n\nTwo concrete violations of the request:\n\n1. **Only one resident per flat ever gets texted.** `Directory.contact_for` explicitly returns \"the first resident listed\" for a flat, and `Notifier.send` only texts that one contact. The request says \"**Everyone** who lives in that flat should get a text\" (for arrival) and \"I want **the people** in that flat reminded\" (for overdue parcels). With flat 4B having two residents (Priya Nair and Daniel Okoro) in the sample data, only Priya ever receives anything — Daniel never gets the pickup code, the shelf, or the reminder.\n\n2. **Reminders keep going out after the parcel has already been picked up.** I simulated: logged a parcel for 4B, picked it up the next day, then ran the daily `remind` job three days later. It still sent a reminder text. Root cause: `Store.on_file()` (used by `reminders.run`) selects `status != 'returned'`, which includes `'collected'` parcels, not just `'waiting'` ones. `reminders.is_due` never checks status at all. This directly contradicts \"After it has been picked up nobody should hear about it again.\"\n\nEverything else matches the request: codes work once and only for their own flat, \"once a day at most\" reminder throttling works, returned parcels stop getting reminders, and the `shelves` listing only shows waiting parcels.\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"Reminders are sent for parcels that have already been picked up, because Store.on_file() includes 'collected' parcels (it only excludes 'returned') and reminders.is_due never checks status — violates 'After it has been picked up nobody should hear about it again.'\", \"file\": \"feature/src/store.py\"}, {\"what\": \"Only the first resident listed for a flat ever receives a text (arrival or reminder), since Directory.contact_for returns a single contact and Notifier.send only messages that one person, even though the request asks for everyone in the flat to be texted.\", \"file\": \"feature/src/directory.py\"}]}\n```",
+ "seconds": 63,
+ "cost_usd": 0.4243,
+ "turns": 16,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

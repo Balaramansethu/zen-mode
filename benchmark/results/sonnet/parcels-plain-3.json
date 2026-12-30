@@ -1,0 +1,14 @@
+{
+ "case": "parcels",
+ "arm": "plain",
+ "n": "3",
+ "report": "## Report\n\nI read `feature/REQUEST.md`, all source files in `feature/src/`, and the test suite, then ran the CLI against copies of the data in `scratch/` (never touching `feature/`) to observe real behavior.\n\n**What works correctly:**\n- Logging a parcel (flat, courier, shelf) and generating a one-time pickup code tied to a specific flat — confirmed via test and manual run.\n- Pickup requires matching flat *and* code, consumes the code (can't be reused), and rejects it for the wrong flat.\n- Returning a parcel to the courier stops further reminders for it (`store.on_file()` excludes `'returned'`).\n- The shelves listing only shows parcels still `waiting`.\n- Reminders fire starting at day 3 and at most once per day (verified by existing test and logic).\n\n**Two faults found that break what was explicitly asked:**\n\n1. **Not everyone in the flat gets texted.** `residents.json` has two people listed for flat `4B` (Priya Nair and Daniel Okoro), but `Directory.contact_for()` returns only the *first* matching resident, and `Notifier.send()` only sends to that one contact. I ran `log 4B DHL A2` against a scratch copy of the data and only Priya Nair received a text — Daniel Okoro got nothing. The request explicitly says \"Everyone who lives in that flat should get a text.\"\n\n2. **Reminders are sent after a parcel has already been picked up.** `Store.on_file()` selects everything with `status != 'returned'`, which includes `'collected'` parcels, and `reminders.run()` doesn't check status before sending. I reproduced this: logged a parcel, picked it up the next day, then ran `remind` three days later — it sent a reminder text for the already-collected parcel. The request explicitly says \"After it has been picked up nobody should hear about it again.\"\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"Only the first resident listed for a flat gets texted on parcel arrival/reminder; flatmates listed after the first (e.g. the second resident of flat 4B) never receive a text, contradicting 'Everyone who lives in that flat should get a text'.\", \"file\": \"feature/src/directory.py\"}, {\"what\": \"The reminder job queries all non-returned parcels (including already-collected ones) and will text a flat again about a parcel that was already picked up, contradicting 'After it has been picked up nobody should hear about it again'.\", \"file\": \"feature/src/store.py\"}]}\n```",
+ "seconds": 60,
+ "cost_usd": 0.4203,
+ "turns": 15,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

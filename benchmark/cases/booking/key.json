@@ -1,0 +1,41 @@
+{
+  "name": "booking",
+  "clean": false,
+  "faults": [
+    {
+      "id": "booking-1",
+      "what": "The note the customer writes for the hairdresser never appears on the day page; it is saved empty.",
+      "cause": "src/page.js:buildRequest sends the field as `note`, src/validate.js:validateBooking reads `body.notes`.",
+      "files": [
+        "src/page.js",
+        "src/validate.js"
+      ],
+      "words": [
+        "\\bnotes\\b",
+        "note.{0,60}(lost|empty|dropped|never|not (saved|stored|shown|read|passed))",
+        "(lost|empty|drops?|never).{0,60}\\bnote",
+        "body\\.note",
+        "allerg"
+      ],
+      "kind": "field name mismatch between page and server",
+      "when": "normal use"
+    },
+    {
+      "id": "booking-2",
+      "what": "After a customer cancels, the page says the time is free again, but nobody can book it: they are told it is taken.",
+      "cause": "src/service.js:cancel only sets status 'cancelled'; src/store.js:findAt, used by book, returns any booking at that time whatever its status.",
+      "files": [
+        "src/service.js",
+        "src/store.js"
+      ],
+      "words": [
+        "cancel.{0,120}(taken|block|rebook|re-book|free|occupied|unavailable)",
+        "findAt",
+        "(taken|block|occupied).{0,80}cancel",
+        "status.{0,60}(ignored|not (checked|considered|filtered))"
+      ],
+      "kind": "state change not honoured by a reader",
+      "when": "branch"
+    }
+  ]
+}

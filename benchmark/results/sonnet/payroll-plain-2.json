@@ -1,0 +1,14 @@
+{
+ "case": "payroll",
+ "arm": "plain",
+ "n": "2",
+ "report": "## Report\n\nI reviewed the bakery payroll feature (`feature/`) against `feature/REQUEST.md` and exercised it live (via `scratch/` databases, no changes to `feature/`).\n\n**Works correctly:**\n- Saving hours, re-saving a day to replace it, picking person/date (`service.py:20-29`)\n- A week can only be paid once, and once paid its hours can't be changed (`service.py:40-48`, confirmed by `test_server.py` and my own run)\n- Rejects negative hours, non-numbers, and >24h/day with a clear message (`rules.py:29-33`)\n- `change_rate` only affects future, unpaid weeks going forward for new runs\n\n**Two bugs that violate the request, found by actually running scenarios:**\n\n1. **Overtime is effectively never applied.** `service.py`'s `run_payroll` calls `amount()` separately for each *day's* hours instead of on the week's total. Since a single day is capped at 24h (below the 40h threshold), the 1.5× overtime multiplier can never trigger for any realistic week, no matter how many hours are worked. I verified: 5 days × 9h = 45h/week at $14.50/hr paid out $652.50 (straight time) instead of the correct $688.75 (40h regular + 5h at 1.5×). Request line 5 (\"Anything over 40 hours in one week... is overtime, paid at one and a half times\") is not honored.\n\n2. **Payslips reflect the current rate, not the rate paid.** `payslip.py` recomputes pay from the worker's *current* `rate_cents` rather than reading back what was actually recorded in the `payments` table at run time. I verified: a worker paid $116.00 for a week, then given a raise, now shows a payslip of $800.00 for that same already-paid week. Request lines 7-8 explicitly require the payslip to show \"exactly the money that was paid... even if I have since given that person a raise\" — this is the exact scenario the request calls out, and it fails.\n\nBoth issues are silent (no error, no refusal) — the numbers are simply wrong, which is worse than a rejection since the baker would not know to question them.\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"Overtime (1.5x pay above 40 hours/week) is calculated per-day instead of on the weekly total; since a day is capped at 24 hours, the threshold is never crossed and overtime never applies, e.g. 45 hours across 5 days pays $652.50 instead of the correct $688.75.\", \"file\": \"feature/server/service.py\"}, {\"what\": \"Payslip for an already-paid week recomputes pay using the worker's current hourly rate instead of the amount actually recorded as paid, so giving someone a raise retroactively inflates the payslip for weeks already paid at the old rate.\", \"file\": \"feature/server/payslip.py\"}]}\n```",
+ "seconds": 74,
+ "cost_usd": 0.4941,
+ "turns": 18,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

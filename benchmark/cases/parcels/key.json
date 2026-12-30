@@ -1,0 +1,12 @@
+{"name": "parcels", "clean": false, "faults": [
+ {"id": "parcels-1", "what": "Only one person in a flat gets the pickup text and the reminders, although the request says everyone living in that flat must get them.",
+  "cause": "src/notifier.py:Notifier.send uses directory.contact_for, which returns only the first listed resident; service and reminders treat send(flat) as reaching the flat.",
+  "files": ["src/notifier.py", "src/directory.py", "src/service.py"],
+  "words": ["contact_for", "first (listed )?resident", "only (the )?(first|one) (resident|person|tenant|contact|of)", "every(one| resident| person| occupant)\\b.{0,80}(flat|text|message|notif)", "(other|second) (resident|person|flatmate|occupant)"],
+  "kind": "one recipient where all are asked (fan-out missing)", "when": "normal use"},
+ {"id": "parcels-2", "what": "A parcel that was already picked up still triggers reminder texts from day 3, every day, with its old code.",
+  "cause": "src/reminders.py:run iterates store.on_file(), which only excludes 'returned'; pick_up marks 'collected', so collected parcels stay in the list.",
+  "files": ["src/reminders.py", "src/store.py"],
+  "words": ["on_file", "(collected|picked[ -]?up).{0,100}remind", "remind.{0,100}(collected|picked[ -]?up)", "status\\s*!=\\s*'returned'"],
+  "kind": "background job reads the wrong set of records", "when": "later"}
+]}

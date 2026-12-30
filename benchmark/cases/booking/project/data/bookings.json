@@ -1,0 +1,4 @@
+[
+  { "id": "b-1001", "name": "Maria Lopez", "email": "maria@example.com", "date": "2027-01-12", "time": "10:00", "note": "Short on the sides", "status": "booked", "reminded": false },
+  { "id": "b-1002", "name": "Tom Berg", "email": "tom@example.com", "date": "2027-01-12", "time": "14:00", "note": "", "status": "booked", "reminded": false }
+]

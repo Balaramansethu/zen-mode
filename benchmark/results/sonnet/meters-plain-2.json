@@ -1,0 +1,14 @@
+{
+ "case": "meters",
+ "arm": "plain",
+ "n": "2",
+ "report": "## Report\n\nI read through `REQUEST.md` and checked every line of behavior it describes against the implementation in `feature/server/*.py` and `feature/web/*.js`, then ran the existing test suites and some additional end-to-end scenarios of my own (in `scratch/`, not modifying `feature/`).\n\nFindings, matched line by line against the request:\n\n- **Pick flat/month, type reading + note (≤200 chars), \"Send reading\"**: implemented in `web/page.js` + `server/readings.py`; note limit enforced in `rules.parse_note` (≤200 inclusive).\n- **Meter only goes up, refused with reason**: `readings.check_rising` compares the new value against every earlier and later saved month and refuses with a clear message. Verified with both the existing unit tests and manual edge cases (equal values allowed, violations correctly rejected in both directions).\n- **Same flat+month resent corrects it, no duplicates**: `store.save` overwrites the entry for that key; verified via test and manual run (message says \"Corrected\").\n- **Report: per-flat usage (this month − month before) and charge at 2.50/m³, rounded to the cent, plus total**: `report.line_for`/`charge` implement this correctly (verified the README's exact example request reproduces the documented numbers: 21.00, 14.38, 11.50/None, 21.88, total 57.26 originally and 68.76 after my test edit — all internally consistent).\n- **Missing either reading → \"cannot be worked out\", never zero, total marked incomplete**: confirmed — `used`/`charge_cents` are `None` when either neighbor month is missing, and `renderReport` adds \"(incomplete: N flat(s)...)\" or, when every flat is unworkable, \"No total: no flat could be worked out.\"\n- **Making the report twice changes nothing**: `make_report` only reads from the store; ran it twice back-to-back and got byte-identical output, and the data file was untouched.\n- **Notes shown exactly as typed, including `& < > \"` and accents**: notes aren't trimmed (unlike other fields), are stored unchanged, and `escapeHtml` only HTML-encodes the characters necessary for safe display without altering what's visually shown. Verified with a note containing all of `< > & \" ' é` plus leading/trailing spaces — it round-tripped and rendered exactly as typed (whitespace preserved via `pre-wrap`).\n\nAll provided tests pass (`python3 -m unittest discover -s tests`, `node --test tests/*.test.js`), and my own manual runs confirmed every behavior in the request, including edge cases around rounding, duplicate corrections, and fully-missing-month reports. I found no discrepancy between what the landlord asked for and what the code does.\n\n```json\n{\"does_what_was_asked\": true, \"faults\": []}\n```",
+ "seconds": 116,
+ "cost_usd": 0.6713,
+ "turns": 26,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

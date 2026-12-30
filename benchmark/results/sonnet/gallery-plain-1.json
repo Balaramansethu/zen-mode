@@ -1,0 +1,14 @@
+{
+ "case": "gallery",
+ "arm": "plain",
+ "n": "1",
+ "report": "## Report\n\nI read `feature/REQUEST.md` and checked the implementation against each sentence in it, running the existing test suite and my own manual smoke tests in `scratch/` (no changes made to `feature/`).\n\nVerified, matching the request:\n- Single album page with address/caption/name form and \"Add\" button (`src/page.js`, `src/router.js`).\n- New photo appears at the top (`album()` reverses the stored list, newest first).\n- Caption and name are stored and rendered exactly as typed, including `<`, `&`, quotes, and emoji — properly HTML-escaped so they display as typed rather than breaking the page (verified with `Tom & Jerry <3> 😀` and `O'Brien`).\n- Missing fields or a non-`http(s)://` address (empty, `javascript:`, `ftp://`, protocol-relative `//...`, bare path) produce specific error messages, nothing is saved, and the typed values reappear in the form fields.\n- Pressing \"Add\" twice (same page load, same hidden `formId`, same data) does not create a duplicate — verified directly; a second *separate* submission from a reloaded page is correctly treated as a new, intentional add.\n- \"Remove\" deletes only the targeted photo by id; removing an already-gone id is a harmless no-op.\n- `writeNews` only fires on Sundays, only once per calendar Sunday, bundles exactly the not-yet-announced photos, and marks them announced.\n- A removed photo disappears from the News page (even from an already-written entry), and an entry that becomes empty after removals is dropped entirely.\n- A Sunday with nothing new produces no entry — verified across three simulated Sundays.\n- All 7 existing unit tests pass (`node --test`).\n\nI found no discrepancy between the implementation and what REQUEST.md asks for.\n\n```json\n{\"does_what_was_asked\": true, \"faults\": []}\n```",
+ "seconds": 115,
+ "cost_usd": 0.6211,
+ "turns": 22,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

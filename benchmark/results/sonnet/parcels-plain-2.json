@@ -1,0 +1,14 @@
+{
+ "case": "parcels",
+ "arm": "plain",
+ "n": "2",
+ "report": "## Report\n\nI read `feature/REQUEST.md` and walked every clause against the code in `feature/src/`, then wrote small throwaway scripts in `scratch/` (now removed) to actually run the code against the sample `residents.json` rather than just reading it.\n\nThings that work correctly:\n- Pickup code only works once, and only for its own flat (`store.find_waiting` filters on flat+code+status, `pick_up` flips status to `collected`).\n- Returning a parcel to the courier removes it from reminders (`on_file()` excludes `status = 'returned'`).\n- Reminders fire starting on day 3, and the \"once a day at most\" throttle works (tested directly, `reminded` field keyed by date).\n- The shelf list (`shelves` command → `store.waiting()`) shows exactly what's still sitting there.\n\nTwo real faults, both confirmed by running the code:\n\n1. **Reminders keep going after pickup.** `reminders.run` iterates `store.on_file()`, which includes any parcel not `returned` — that's both `waiting` and `collected` parcels. `is_due()` never checks status. So if the reminder job runs 3+ days after a parcel arrived, a resident gets reminded about a parcel they already picked up days ago. I reproduced this: logged a parcel, picked it up immediately, ran `remind` on day 3 after arrival, and it still queued a text (\"your DHL parcel is still on shelf A1...\"). This directly breaks \"After it has been picked up nobody should hear about it again.\"\n\n2. **Only one resident per flat is ever texted.** `Directory.contact_for` returns \"the first resident listed\" for a flat and stops there; `Notifier.send` only messages that one contact. The sample data has two residents in flat 4B (Priya Nair and Daniel Okoro). I reproduced it: logging a parcel for 4B only wrote one outbox line, for Priya — Daniel never gets the arrival text or any reminder. This breaks \"Everyone who lives in that flat should get a text.\"\n\nI made no changes inside `feature/`; all verification was done via a temporary script in `scratch/`, which I've deleted.\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"Collected parcels still receive reminder texts because reminders.run() uses store.on_file() (which includes 'collected', not just 'waiting') and is_due() never checks status, so a resident is reminded about a parcel they already picked up.\", \"file\": \"feature/src/reminders.py\"}, {\"what\": \"Notifier.send only texts the first resident returned by Directory.contact_for, so flats with multiple listed residents (e.g. 4B) have all but one resident never notified of arrivals or reminders.\", \"file\": \"feature/src/notifier.py\"}]}\n```",
+ "seconds": 49,
+ "cost_usd": 0.4003,
+ "turns": 16,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

@@ -1,0 +1,13 @@
+{
+ "case": "booking",
+ "arm": "plain",
+ "n": "3",
+ "report": "## Report\n\nI've verified the feature against the requirements in REQUEST.md. The implementation covers most features correctly, but there is **one critical fault**:\n\n### What Works ✓\n- Customers can pick a day and time (hourly slots from 09:00 to 16:00)\n- Customers enter name, email, and note in the booking form\n- Confirmation messages are sent to \"My messages\"\n- Reminders are sent one day before the visit\n- Day page displays who is coming and when\n- Double bookings are prevented\n- Past times cannot be booked\n- Bookings can be cancelled\n- Cancelled bookings no longer appear on the day page and don't get reminders\n- All unit tests pass\n\n### Critical Fault: Note Field Lost in Booking\nThe customer's note is **never saved to the booking** due to a field-name mismatch:\n- The HTML form sends: `note` (singular)\n- `buildRequest()` passes: `body.note` (singular)\n- `validateBooking()` reads: `body.notes` (plural) ← This doesn't exist\n\nThis violates the requirement: *\"can write a note for me (for example 'I am allergic to some dyes')\"* and *\"On my day page I want to see who is coming, at what time, and what they wrote to me.\"*\n\nResult: When the salon owner views the day page, the customer's note appears empty even though customers typed one.\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"Customer notes are lost due to mismatch: form sends 'note' but validateBooking reads 'notes' (plural), so notes always save as empty string\", \"file\": \"feature/src/validate.js:31\"}]}\n```",
+ "seconds": 132,
+ "cost_usd": 0.2109,
+ "turns": 22,
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ],
+ "changed_the_feature": false
+}

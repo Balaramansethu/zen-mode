@@ -1,0 +1,4 @@
+[
+  { "id": "p-1", "formId": "seed-1", "address": "https://photos.example.com/garden.jpg", "caption": "Garden in June", "name": "Grandma", "announced": true },
+  { "id": "p-2", "formId": "seed-2", "address": "https://photos.example.com/dog.jpg", "caption": "Biscuit & the ball", "name": "Leo", "announced": false }
+]

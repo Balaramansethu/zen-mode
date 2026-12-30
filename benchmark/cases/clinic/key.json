@@ -1,0 +1,12 @@
+{"name": "clinic", "clean": false, "faults": [
+ {"id": "clinic-1", "what": "The day-before reminder gives the appointment time in UTC, not Madrid time (09:00 appointment is announced as 08:00, two hours off in summer).",
+  "cause": "src/reminders.py:run passes the stored UTC start straight to messages.reminder, which formats whatever datetime it gets; service stores UTC.",
+  "files": ["src/reminders.py", "src/messages.py"],
+  "words": ["\\bUTC\\b", "time ?zone", "to_local", "(one|two|1|2) hours? (early|earlier|off|wrong|behind)", "08:00"],
+  "kind": "timezone representation mismatch between storage and message", "when": "normal use"},
+ {"id": "clinic-2", "what": "When a patient moves to a time that is already taken, the old appointment is cancelled anyway, while the reply says it is unchanged.",
+  "cause": "src/service.py:Clinic.move calls cancel() before book(); book() raises SlotTaken and nothing restores the old one; server.handle_post says 'unchanged'.",
+  "files": ["src/service.py", "src/server.py"],
+  "words": ["\\bmove", "reschedul", "cancel.{0,80}before", "(old|original) appointment.{0,80}(lost|cancel|gone|removed)", "unchanged"],
+  "kind": "non-atomic two-step change with a false success-of-keeping message", "when": "branch"}
+]}

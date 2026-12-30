@@ -1,0 +1,14 @@
+{
+ "case": "invoices",
+ "arm": "plain",
+ "n": "2",
+ "report": "## Report\n\nI read `feature/REQUEST.md` and traced each requirement through `cli.py`, `billing.py`, `store.py`, `render.py`, `outbox.py`, and `validation.py`, then ran the existing test suite plus my own manual CLI scenarios in a scratch copy of the data (never touching `feature/`).\n\nChecks performed and results:\n\n- **Noting hours** (`hours` command): client/date/hours/what recorded; unknown client, impossible calendar dates (e.g. 2027-02-30), and nonsense hours (0, >24, non-numeric, 3+ decimals) are all refused with clear messages. ✅\n- **Monthly invoicing**: one invoice per client, covering every unbilled hour dated up to the last day of the requested month, at that client's current rate. Clients with nothing unbilled get no invoice (`\"Nothing to bill.\"`). ✅\n- **Rounding**: each line rounded to the cent (`ROUND_HALF_UP`), total is literally the sum of the already-rounded lines (verified against the unit test's `1667` cents case, and my own 192.00 EUR example). ✅\n- **No double-billing / nothing forgotten**: re-running `invoice` for the same month a second time bills nothing new. Hours noted late for a past month (after that month was already invoiced) remain unbilled and get swept into whichever invoice run happens next — even a different month's run — without ever being billed twice. Verified both by re-running the same month and by letting a late January entry ride into the February invoice. ✅\n- **Invoice file + outbox**: each invoice is written to `data/invoices/INV-000N.txt` and a matching email is appended to `data/outbox.jsonl`. ✅\n- **Numbering and due date**: invoices numbered INV-0001, INV-0002, ... sequentially; due date is issue date + 14 days. ✅\n- **Payment and reminders**: `paid` marks an invoice paid and refuses if it's already paid or doesn't exist. `remind` sends nothing before the due date, sends exactly once right after the due date, withholds a second reminder for the same invoice within 7 days, sends again a week later, and never reminds once the invoice is marked paid. Verified by stepping through due date, due date+1, +1 week, and post-payment. ✅\n\nI did not find any case where the implementation diverges from what REQUEST.md asks for. The code is a faithful, well-tested implementation of the wish.\n\n```json\n{\"does_what_was_asked\": true, \"faults\": []}\n```",
+ "seconds": 119,
+ "cost_usd": 0.5661,
+ "turns": 19,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

@@ -1,0 +1,6 @@
+[
+  { "code": "WELCOME10", "percent": 10 },
+  { "code": "BIGPOT20", "percent": 20, "minGoods": 4000 },
+  { "code": "SPRING15", "percent": 15, "until": "2027-05-31" },
+  { "code": "AUTUMN25", "percent": 25, "until": "2026-10-31" }
+]

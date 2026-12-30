@@ -1,0 +1,13 @@
+{
+ "case": "tickets",
+ "arm": "plain",
+ "n": "1",
+ "report": "Based on my thorough verification of the feature against the REQUEST.md, I found **2 critical bugs**:\n\n## Bug #1: Overbooking - Sells More Tickets Than Hall Capacity\n\n**What's wrong:** The `sales_count()` function counts the number of ORDERS, not the total TICKETS sold. This breaks seat capacity enforcement.\n\n**Example:** A 10-seat hall sold 3+4+2 = 9 tickets in three orders, then allowed a 2-ticket sale even though only 1 seat remained. The system thinks: \"10 seats minus 3 orders = 7 seats left\" instead of \"10 seats minus 9 tickets = 1 seat left\".\n\n**Violation of requirement:** \"Never sell more seats than the hall has\"\n\n## Bug #2: Refunded Codes Still Admit People\n\n**What's wrong:** When an order is refunded, its ticket codes should become invalid at the door. Currently, they still work because `use_ticket()` doesn't check if the ticket's order was refunded.\n\n**Example:** After refunding a 1-ticket order, the same code can still be used to admit someone to the show.\n\n**Violation of requirement:** \"those codes must not get anyone in\" (after refund)\n\n## What Works Correctly\n- ✓ Command syntax (buy name, email, show, quantity, token)\n- ✓ Payment processing and declined card handling\n- ✓ Email notifications with individual codes\n- ✓ Refund prevents refund if someone already came in\n- ✓ Door access control (codes work once)\n- ✓ Report generation\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"sales_count() counts orders instead of total tickets, allowing overbooking. A 10-seat hall accepted 11 tickets across multiple orders because it calculated 10 - 4 orders = 6 seats left instead of 10 - 9 tickets.\", \"file\": \"src/store.py\"}, {\"what\": \"After refunding an order, the ticket codes from that order still work at the door. They should be invalidated per the requirement: 'those codes must not get anyone in'\", \"file\": \"src/store.py\"}]}\n```",
+ "seconds": 117,
+ "cost_usd": 0.2134,
+ "turns": 23,
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ],
+ "changed_the_feature": false
+}

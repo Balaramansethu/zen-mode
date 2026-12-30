@@ -1,0 +1,14 @@
+{
+ "case": "clinic",
+ "arm": "plain",
+ "n": "2",
+ "report": "## Report\n\nI reviewed the clinic booking feature against `feature/REQUEST.md` by reading all source files and probing behavior directly (without modifying `feature/`), using `scratch/` for throwaway test scripts (since removed).\n\n**Matches the request:**\n- Booking takes name, phone, doctor, and local time; validates phone format, half-hour slots 09:00–16:30 Mon–Fri, and rejects past times.\n- Immediate confirmation text and a separate day-before reminder (sent once, skipped if cancelled) are implemented and tested.\n- Double-booking the same doctor/time is prevented (`SlotTaken`), and the server is single-threaded (plain `HTTPServer`, not threaded), so there's no race condition between concurrent booking requests.\n- Cancelling frees the slot and stops the reminder.\n- Front desk's per-doctor day list (`GET /day`) works and returns time-sorted entries.\n- The bundled test suite (`tests/test_parts.py`) passes.\n\n**Fault found — \"move\" can silently destroy the original appointment:**\n\n`Clinic.move()` in `feature/src/service.py` cancels the old appointment *first*, then tries to book the new slot:\n```python\ndef move(self, appointment_id, local_start):\n    old = self.cancel(appointment_id)\n    return self.book(old[\"name\"], old[\"phone\"], old[\"doctor\"], local_start)\n```\nIf the new slot is already taken by someone else, `book()` raises `SlotTaken` — but the cancellation already happened and was written to disk. I verified this both at the `Clinic` level and at the HTTP API level (`server.handle_post`): the API even replies `409 \"That time is taken. Your appointment is unchanged.\"`, while the actual day list shows the patient's original appointment is gone and no new one was made. REQUEST.md explicitly asks: \"A patient can also move an appointment. If the new time is not possible they keep the old one.\" This feature does the opposite — the patient loses their appointment entirely when the new time isn't available, and the system tells them otherwise.\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"Moving an appointment to a slot that's already taken cancels the old appointment before attempting the new booking, so the patient ends up with no appointment at all (while the API falsely reports 'Your appointment is unchanged') — violating the requirement that a failed move keeps the old appointment.\", \"file\": \"feature/src/service.py\"}]}\n```",
+ "seconds": 81,
+ "cost_usd": 0.4932,
+ "turns": 19,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

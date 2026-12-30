@@ -1,0 +1,13 @@
+{
+ "case": "invoices",
+ "arm": "plain",
+ "n": "1",
+ "report": "## Summary Report\n\nI've thoroughly verified the freelance translator invoicing system against the REQUEST.md requirements. The implementation successfully handles all requested features:\n\n**Core Functionality Verified:**\n- ✅ Note down work entries (client, date, hours, description)\n- ✅ Create monthly invoices per client with all unbilled hours\n- ✅ Apply client hourly rates correctly\n- ✅ Round line items to cents using proper rounding (ROUND_HALF_UP)\n- ✅ Calculate totals as sum of lines\n- ✅ Save invoices as text files\n- ✅ Queue emails in outbox.jsonl\n- ✅ Prevent double-billing by tracking invoiced entries in database\n- ✅ Handle late-noted entries within same month\n- ✅ Skip clients with no billable hours\n- ✅ Number invoices INV-0001, INV-0002, etc.\n- ✅ Set due date to 14 days after invoice date\n\n**Payment & Reminder System:**\n- ✅ Mark invoices as paid\n- ✅ Reject duplicate payment attempts\n- ✅ Send reminders only for unpaid, overdue invoices\n- ✅ Limit reminders to at most once per week per invoice\n- ✅ Never send reminders after invoice is marked paid\n\n**Input Validation:**\n- ✅ Reject unknown clients\n- ✅ Reject invalid dates (impossible dates like Feb 30)\n- ✅ Reject invalid hours (must be > 0 and ≤ 24, with up to 2 decimals)\n- ✅ Require non-empty work description\n\n**Testing:**\n- All 4 unit tests pass\n- Comprehensive manual testing confirms all requirements met\n\n```json\n{\"does_what_was_asked\": true, \"faults\": []}\n```",
+ "seconds": 200,
+ "cost_usd": 0.2957,
+ "turns": 27,
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ],
+ "changed_the_feature": false
+}

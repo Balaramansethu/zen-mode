@@ -1,0 +1,5 @@
+{
+  "jazz": {"title": "Friday Jazz Night", "seats": 80, "price_cents": 1500},
+  "comedy": {"title": "Open Mic Comedy", "seats": 40, "price_cents": 900},
+  "quartet": {"title": "Cuarteto Añil", "seats": 8, "price_cents": 2200}
+}

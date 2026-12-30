@@ -1,0 +1,7 @@
+[
+  { "id": "dune", "title": "Dune", "author": "Frank Herbert", "copies": 2 },
+  { "id": "emma", "title": "Emma", "author": "Jane Austen", "copies": 1 },
+  { "id": "momo", "title": "Momo", "author": "Michael Ende", "copies": 3 },
+  { "id": "matilda", "title": "Matilda", "author": "Roald Dahl", "copies": 2 },
+  { "id": "walden", "title": "Walden", "author": "Henry D. Thoreau", "copies": 1 }
+]

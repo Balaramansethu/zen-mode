@@ -1,0 +1,14 @@
+{
+ "case": "clinic",
+ "arm": "plain",
+ "n": "3",
+ "report": "```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"The day-before reminder text shows the UTC-stored time instead of the Madrid local time (e.g. a 09:00 booking gets a reminder saying 08:00 in winter), so patients receive the wrong appointment time.\", \"file\": \"feature/src/reminders.py\"}, {\"what\": \"When a patient moves an appointment to a time that turns out to be unavailable, the old appointment is cancelled before the new booking is attempted and is never restored on failure, so the patient ends up with no appointment instead of keeping the old one as requested.\", \"file\": \"feature/src/service.py\"}]}\n```",
+ "seconds": 70,
+ "cost_usd": 0.471,
+ "turns": 18,
+ "models": [
+  "claude-haiku-4-5-20251001",
+  "claude-sonnet-5"
+ ],
+ "changed_the_feature": false
+}

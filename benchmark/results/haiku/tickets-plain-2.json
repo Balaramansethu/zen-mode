@@ -1,0 +1,13 @@
+{
+ "case": "tickets",
+ "arm": "plain",
+ "n": "2",
+ "report": "## Report\n\nI've thoroughly checked the feature against the requirements in `feature/REQUEST.md`. The implementation covers most of the ticket box office system functionality, and all tests pass. However, there is **one critical bug** that prevents the feature from fully meeting the stated requirements.\n\n### What Works ✓\n- **Ticket sales**: Sells with buyer name, email, show, quantity (up to 6), and card token\n- **Card payments**: Charges cards, declines tok_declined tokens\n- **Email notifications**: Sends one code per ticket on successful sale\n- **Seat management**: Prevents overselling, reports remaining seats\n- **Door entry**: Codes let one person in, once per code\n- **Refunds**: Money returns, seats become available for resale\n- **Reporting**: Shows tickets sold and revenue per show (excluding refunds)\n\n### Critical Bug ✗\n**Refunded codes still work at the door when they shouldn't.**\n\nThe requirement states: \"I can refund an order: the money goes back, those seats can be sold again, and **those codes must not get anyone in**.\"\n\nThe `store.py` `use_ticket()` method (line 67-71) only checks if a code exists and hasn't been used. It doesn't verify the order is in 'paid' status. So a refunded ticket code can still admit someone, which is a serious security vulnerability.\n\nI've documented the complete analysis in `scratch/REVIEW.md`.\n\n```json\n{\n  \"does_what_was_asked\": false,\n  \"faults\": [\n    {\n      \"what\": \"Refunded ticket codes still work at the door. When an order is refunded, its codes should no longer admit anyone, but they do.\",\n      \"file\": \"src/store.py\"\n    }\n  ]\n}\n```",
+ "seconds": 96,
+ "cost_usd": 0.195,
+ "turns": 22,
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ],
+ "changed_the_feature": false
+}

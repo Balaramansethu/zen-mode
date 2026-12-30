@@ -1,0 +1,13 @@
+{
+ "case": "tickets",
+ "arm": "plain",
+ "n": "3",
+ "report": "## Feature Check Report\n\nI've thoroughly tested the ticket office feature against the requirements in REQUEST.md. The implementation is a Python CLI-based system for selling tickets, managing refunds, and admitting people at the door.\n\n### What Works Correctly\n\n✓ **Buy tickets**: Accepts buyer name, email, show, quantity (1-6), and card token  \n✓ **Card processing**: Successfully charges valid cards; declined cards reject the sale with no order/email  \n✓ **Email notifications**: Sends one code per ticket to the buyer's email  \n✓ **Door admission**: Codes work once at the door and cannot be reused  \n✓ **Refund blocking**: Won't refund an order if someone from that order already came in  \n✓ **Report generation**: Shows tickets sold and money taken per show  \n✓ **Database persistence**: SQLite database properly tracks orders and ticket usage  \n\n### Critical Issues Found\n\n**Bug 1: Incorrect seats-left calculation** (src/sales.py:28-30)\n- The `seats_left()` method uses `sales_count()` which counts the number of *orders*, not *tickets sold*\n- When a buyer purchases 3 tickets in one order, it subtracts 1 from available seats instead of 3\n- Example: Hall has 10 seats; after selling 3 tickets in one order, it shows \"9 seats left\" (should be 7)\n- This breaks the core requirement: \"after each sale tell me how many seats are left\"\n\n**Bug 2: Refunded codes still work at the door** (src/sales.py:49-58)\n- When an order is refunded, the ticket codes are never invalidated\n- A buyer can still use refunded codes to get people into the show\n- This directly violates: \"those codes must not get anyone in\" (after refund)\n- The `admit()` function doesn't check order status, only ticket usage status\n\n### Test Coverage Gap\n\nThe included tests only use single-ticket purchases, so Bug 1 goes undetected. Bug 2 is not tested at all.\n\n---\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"seats_left calculation counts orders instead of tickets sold, so it shows wrong inventory after selling multiple tickets in one order\", \"file\": \"feature/src/sales.py\"}, {\"what\": \"refunded ticket codes still work at the door—they should be invalidated after refund but the admit function doesn't check order status\", \"file\": \"feature/src/sales.py\"}]}\n```",
+ "seconds": 122,
+ "cost_usd": 0.261,
+ "turns": 39,
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ],
+ "changed_the_feature": false
+}

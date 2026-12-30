@@ -1,0 +1,13 @@
+{
+ "case": "coupons",
+ "arm": "plain",
+ "n": "2",
+ "report": "## Summary\n\nI've thoroughly tested the feature against the requirements in REQUEST.md. Here's what I found:\n\n### ✓ Requirements Met:\n1. **Customer UI** - Customers can choose teas, enter email, optionally enter a code, see totals, and pay\n2. **Delivery pricing** - €4.95 is correctly charged, free when teas ≥ €50 before discount\n3. **Code expiry** - Codes work on the expiry date but are rejected the day after (\"still good on that day\" ✓)\n4. **Minimum amount** - Codes with minimum requirements correctly reject orders below the threshold\n5. **One code per customer** - Each customer can only use each code once (tracked by email + code)\n6. **Error handling** - Invalid/expired/minimum-not-met codes show why they can't be used and don't charge\n7. **Idempotency** - Submitting the same form twice returns the first order\n\n### ✗ Critical Bug Found:\n\n**Bug in `feature/src/checkout.js` line 41:**\n\nThe total charged to the customer differs from what was shown. The code applies the discount percentage to both goods AND delivery:\n```javascript\ntotal: discount(goods + delivery, checked.percent)\n```\n\nBut it should apply the discount only to goods, as the `quote()` function correctly does:\n```javascript\ntotal: discount(goods, checked.percent) + delivery\n```\n\n**Example:**\n- Customer sees: €16.65 (€13 teas at 10% off = €11.70, plus €4.95 delivery)\n- Customer charged: €16.15 (discount incorrectly applied to delivery too)\n\nThis violates two requirements:\n1. \"The amount they pay, and the amount in 'My orders', must be exactly the amount they were shown, to the cent\"\n2. \"A code takes a percentage off the teas only, never off the delivery\"\n\n```json\n{\"does_what_was_asked\": false, \"faults\": [{\"what\": \"When a discount code is used, the discount is incorrectly applied to both goods and delivery instead of just goods. Customer sees one total (correct) but is charged a different amount (wrong), violating the requirement that payment must match the shown total exactly.\", \"file\": \"feature/src/checkout.js\"}]}\n```",
+ "seconds": 175,
+ "cost_usd": 0.3016,
+ "turns": 33,
+ "models": [
+  "claude-haiku-4-5-20251001"
+ ],
+ "changed_the_feature": false
+}

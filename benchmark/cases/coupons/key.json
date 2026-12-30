@@ -1,0 +1,42 @@
+{
+  "name": "coupons",
+  "clean": false,
+  "faults": [
+    {
+      "id": "coupons-1",
+      "what": "With a code and paid delivery, the amount charged and listed in My orders is lower than the total shown: the discount is also taken off the delivery.",
+      "cause": "src/pricing.js:quote discounts the teas and then adds delivery; src/checkout.js:checkout discounts teas plus delivery.",
+      "files": [
+        "src/checkout.js",
+        "src/pricing.js"
+      ],
+      "words": [
+        "(discount|percent|coupon|code).{0,100}(delivery|shipping)",
+        "goods \\+ delivery",
+        "(charged|paid|order total|checkout).{0,120}(differ|not (match|equal|the same)|mismatch|lower|less)",
+        "(differ|mismatch|inconsisten).{0,120}(quote|shown|total)"
+      ],
+      "kind": "same amount computed two different ways",
+      "when": "normal use"
+    },
+    {
+      "id": "coupons-2",
+      "what": "A customer can use the same code again by typing it with different capitals.",
+      "cause": "src/pricing.js:findCoupon ignores capitals but hasUsed compares the code exactly, and src/checkout.js stores it as typed.",
+      "files": [
+        "src/pricing.js",
+        "src/checkout.js",
+        "src/validate.js"
+      ],
+      "words": [
+        "case[- ]?(in)?sensitiv",
+        "upper[- ]?case|lower[- ]?case|toUpperCase|toLowerCase",
+        "capital",
+        "welcome10",
+        "normali[sz].{0,60}code"
+      ],
+      "kind": "inconsistent normalisation between lookup and record",
+      "when": "input"
+    }
+  ]
+}
